@@ -1,0 +1,5 @@
+{
+  "version": "0.2",
+  "zip": "https://raw.githubusercontent.com/misko92/mouse-control/main/dist/MouseControl.zip",
+  "notes": "Smooth scrolling, scroll reversal, side-button actions, hold-and-move gestures, horizontal scrolling, pointer acceleration, in-app updates."
+}

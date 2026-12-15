@@ -16,11 +16,11 @@ Built for a Logitech MX Anywhere 3, works with most mice.
 - Acceleration: system default, flat, or custom strength (restored on quit)
 
 **Updates**
-- Checks this repo's GitHub Releases and installs new versions in place. Updates are only installed if
+- Checks `dist/latest.json` in this repo and installs new versions in place. Updates are only installed if
   they're signed with the same certificate as the running app.
 
 ## Install
-Download `MouseControl.zip` from [Releases](../../releases/latest), unzip, drag to Applications, open it.
+Download [`MouseControl.zip`](https://raw.githubusercontent.com/misko92/mouse-control/main/dist/MouseControl.zip), unzip, drag to Applications, open it.
 macOS will say it can't verify the developer: go to System Settings → Privacy & Security → **Open Anyway** (once).
 Then allow it under Privacy & Security → **Accessibility** (and Input Monitoring if asked).
 

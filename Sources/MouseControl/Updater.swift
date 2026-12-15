@@ -1,14 +1,16 @@
 import Cocoa
 import Security
 
-/// Checks GitHub Releases for a newer version, downloads it, verifies it is signed with the
+/// Checks dist/latest.json in the GitHub repo for a newer version, downloads it, verifies it is signed with the
 /// same certificate as the running app, swaps the app bundle, and relaunches.
 @MainActor
 final class Updater: ObservableObject {
     static let shared = Updater()
 
     static let repo = "misko92/mouse-control"
-    static let assetName = "MouseControl.zip"
+    static var manifestURL: URL {
+        URL(string: "https://raw.githubusercontent.com/\(repo)/main/dist/latest.json?t=\(Int(Date().timeIntervalSince1970))")!
+    }
 
     enum State: Equatable {
         case idle, checking, upToDate, available(String), installing, failed(String)
@@ -31,22 +33,18 @@ final class Updater: ObservableObject {
         if case .installing = state { return }
         if !silent { state = .checking }
         do {
-            var req = URLRequest(url: URL(string: "https://api.github.com/repos/\(Updater.repo)/releases/latest")!)
-            req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            var req = URLRequest(url: Updater.manifestURL)
             req.cachePolicy = .reloadIgnoringLocalCacheData
             let (data, resp) = try await URLSession.shared.data(for: req)
             guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
-                if !silent { state = .failed("No releases found yet.") }
+                if !silent { state = .failed("No published version found.") }
                 return
             }
-            struct Asset: Decodable { let name: String; let browser_download_url: URL }
-            struct Release: Decodable { let tag_name: String; let assets: [Asset] }
-            let rel = try JSONDecoder().decode(Release.self, from: data)
-            let latest = rel.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-            if Updater.isNewer(latest, than: currentVersion),
-               let asset = rel.assets.first(where: { $0.name == Updater.assetName }) {
-                downloadURL = asset.browser_download_url
-                state = .available(latest)
+            struct Manifest: Decodable { let version: String; let zip: URL }
+            let m = try JSONDecoder().decode(Manifest.self, from: data)
+            if Updater.isNewer(m.version, than: currentVersion) {
+                downloadURL = m.zip
+                state = .available(m.version)
             } else if !silent || state == .checking {
                 state = .upToDate
             }
