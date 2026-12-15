@@ -1,0 +1,7 @@
+.build/
+.swiftbuild/
+build/
+old-build-safe-to-delete/
+*.zip
+*.log
+.DS_Store
