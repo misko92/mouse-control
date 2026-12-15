@@ -15,6 +15,9 @@ Built for a Logitech MX Anywhere 3, works with most mice.
 **Pointer**
 - Acceleration: system default, flat, or custom strength (restored on quit)
 
+**Battery**
+- Shows the battery level of Logitech mice (Bluetooth or receiver) in the menu bar, with a charging indicator
+
 **Updates**
 - Checks `dist/latest.json` in this repo and installs new versions in place. Updates are only installed if
   they're signed with the same certificate as the running app.

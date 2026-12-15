@@ -6,10 +6,29 @@ struct MouseControlApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     var body: some Scene {
-        MenuBarExtra("Mouse Control", systemImage: "computermouse") {
+        MenuBarExtra {
             MenuView()
+        } label: {
+            MenuBarLabel()
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+/// Menu bar icon, with the mouse battery percentage next to it when known.
+struct MenuBarLabel: View {
+    @ObservedObject var battery = BatteryMonitor.shared
+    @ObservedObject var s = Settings.shared
+
+    var body: some View {
+        if s.showBatteryInMenuBar, let r = battery.reading {
+            HStack(spacing: 3) {
+                Image(systemName: (r.percent <= 15 && !r.charging) ? "battery.25" : "computermouse")
+                Text(r.charging ? "\(r.percent)% ⚡︎" : "\(r.percent)%")
+            }
+        } else {
+            Image(systemName: "computermouse")
+        }
     }
 }
 
@@ -23,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PointerAcceleration.shared.apply()
         startEngineWhenAllowed()
         Task { @MainActor in Updater.shared.startAutomaticChecks() }
+        Task { @MainActor in BatteryMonitor.shared.start() }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

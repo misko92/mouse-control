@@ -1,5 +1,5 @@
 {
-  "version": "0.2",
+  "version": "0.3",
   "zip": "https://raw.githubusercontent.com/misko92/mouse-control/main/dist/MouseControl.zip",
-  "notes": "Smooth scrolling, scroll reversal, side-button actions, hold-and-move gestures, horizontal scrolling, pointer acceleration, in-app updates."
+  "notes": "Mouse battery level in the menu bar for Logitech mice (HID++), with charging indicator."
 }

@@ -55,6 +55,9 @@ final class Settings: ObservableObject {
     @Published var invertGestureX: Bool        { didSet { d.set(invertGestureX, forKey: "invertGestureX") } }
     @Published var sideButtonHorizontal: Bool  { didSet { d.set(sideButtonHorizontal, forKey: "sideButtonHorizontal") } }
 
+    // Battery
+    @Published var showBatteryInMenuBar: Bool  { didSet { d.set(showBatteryInMenuBar, forKey: "showBatteryInMenuBar") } }
+
     // Pointer
     @Published var pointerMode: PointerMode {
         didSet { d.set(pointerMode.rawValue, forKey: "pointerMode"); PointerAcceleration.shared.apply() }
@@ -96,6 +99,7 @@ final class Settings: ObservableObject {
             "gesturesEnabled": true,
             "invertGestureX": false,
             "sideButtonHorizontal": true,
+            "showBatteryInMenuBar": true,
             "pointerMode": PointerMode.system.rawValue,
             "pointerAcceleration": 0.5,
         ])
@@ -114,6 +118,7 @@ final class Settings: ObservableObject {
         gesturesEnabled = d.bool(forKey: "gesturesEnabled")
         invertGestureX = d.bool(forKey: "invertGestureX")
         sideButtonHorizontal = d.bool(forKey: "sideButtonHorizontal")
+        showBatteryInMenuBar = d.bool(forKey: "showBatteryInMenuBar")
         pointerMode = PointerMode(rawValue: d.string(forKey: "pointerMode") ?? "") ?? .system
         pointerAcceleration = d.double(forKey: "pointerAcceleration")
     }

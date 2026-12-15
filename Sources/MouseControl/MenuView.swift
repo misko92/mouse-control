@@ -4,6 +4,7 @@ import ServiceManagement
 struct MenuView: View {
     @ObservedObject var s = Settings.shared
     @ObservedObject var updater = Updater.shared
+    @ObservedObject var battery = BatteryMonitor.shared
     @State private var launchAtLogin = (SMAppService.mainApp.status == .enabled)
     @State private var trusted = AXIsProcessTrusted()
 
@@ -51,6 +52,10 @@ struct MenuView: View {
             }
 
             Divider()
+            header("Mouse battery")
+            batterySection
+
+            Divider()
             header("Pointer")
             Picker("Acceleration", selection: $s.pointerMode) {
                 ForEach(PointerMode.allCases) { Text($0.rawValue).tag($0) }
@@ -76,6 +81,32 @@ struct MenuView: View {
         .padding(14)
         .frame(width: 320)
         .onAppear { trusted = AXIsProcessTrusted() }
+    }
+
+    @ViewBuilder
+    private var batterySection: some View {
+        switch battery.status {
+        case .ok(let r):
+            HStack(spacing: 6) {
+                Image(systemName: r.charging ? "battery.100.bolt"
+                      : r.percent > 85 ? "battery.100" : r.percent > 60 ? "battery.75"
+                      : r.percent > 35 ? "battery.50" : r.percent > 15 ? "battery.25" : "battery.0")
+                Text("\(r.name): \(r.approximate ? "about " : "")\(r.percent)%\(r.charging ? ", charging" : "")")
+            }
+        case .searching:
+            Text("Looking for a Logitech mouse…").foregroundStyle(.secondary)
+        case .needsPermission:
+            Text("Reading the battery needs Input Monitoring. Turn on MouseControl there, then quit and reopen it.")
+                .font(.caption).foregroundStyle(.secondary)
+            Button("Open Input Monitoring") {
+                NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!)
+            }
+        case .notFound:
+            Text("No Logitech mouse found (it may be asleep).").foregroundStyle(.secondary)
+        case .unsupported:
+            Text("This mouse didn't report a battery level.").foregroundStyle(.secondary)
+        }
+        Toggle("Show battery in menu bar", isOn: $s.showBatteryInMenuBar)
     }
 
     @ViewBuilder
