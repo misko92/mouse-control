@@ -1,5 +1,5 @@
 {
-  "version": "0.3",
+  "version": "0.3.1",
   "zip": "https://raw.githubusercontent.com/misko92/mouse-control/main/dist/MouseControl.zip",
-  "notes": "Mouse battery level in the menu bar for Logitech mice (HID++), with charging indicator."
+  "notes": "Fixes Reverse trackpad direction, and mouse wheel reversal when smooth scrolling is off."
 }

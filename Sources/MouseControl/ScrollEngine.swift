@@ -188,27 +188,32 @@ final class ScrollEngine {
         return pass
     }
 
+    /// Writes all six scroll delta fields. Order matters: setting the line delta makes macOS
+    /// recompute the fixed-point and pixel deltas, so those must be written after it.
+    private func setDeltas(_ e: CGEvent, line: (Int64, Int64), fixed: (Double, Double), point: (Int64, Int64)) {
+        e.setIntegerValueField(.scrollWheelEventDeltaAxis1, value: line.0)
+        e.setIntegerValueField(.scrollWheelEventDeltaAxis2, value: line.1)
+        e.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: fixed.0)
+        e.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2, value: fixed.1)
+        e.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: point.0)
+        e.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: point.1)
+    }
+
+    private func readDeltas(_ e: CGEvent) -> (line: (Int64, Int64), fixed: (Double, Double), point: (Int64, Int64)) {
+        ((e.getIntegerValueField(.scrollWheelEventDeltaAxis1), e.getIntegerValueField(.scrollWheelEventDeltaAxis2)),
+         (e.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1), e.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2)),
+         (e.getIntegerValueField(.scrollWheelEventPointDeltaAxis1), e.getIntegerValueField(.scrollWheelEventPointDeltaAxis2)))
+    }
+
     private func negateDeltas(_ e: CGEvent) {
-        let ints: [CGEventField] = [.scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2,
-                                    .scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2]
-        for f in ints { e.setIntegerValueField(f, value: -e.getIntegerValueField(f)) }
-        let doubles: [CGEventField] = [.scrollWheelEventFixedPtDeltaAxis1, .scrollWheelEventFixedPtDeltaAxis2]
-        for f in doubles { e.setDoubleValueField(f, value: -e.getDoubleValueField(f)) }
+        let d = readDeltas(e)   // read everything before writing anything
+        setDeltas(e, line: (-d.line.0, -d.line.1), fixed: (-d.fixed.0, -d.fixed.1), point: (-d.point.0, -d.point.1))
     }
 
     private func moveToHorizontal(_ e: CGEvent) {
-        let intPairs: [(CGEventField, CGEventField)] = [
-            (.scrollWheelEventDeltaAxis1, .scrollWheelEventDeltaAxis2),
-            (.scrollWheelEventPointDeltaAxis1, .scrollWheelEventPointDeltaAxis2)]
-        for (v, h) in intPairs where e.getIntegerValueField(h) == 0 {
-            e.setIntegerValueField(h, value: e.getIntegerValueField(v))
-            e.setIntegerValueField(v, value: 0)
-        }
-        let v = CGEventField.scrollWheelEventFixedPtDeltaAxis1, h = CGEventField.scrollWheelEventFixedPtDeltaAxis2
-        if e.getDoubleValueField(h) == 0 {
-            e.setDoubleValueField(h, value: e.getDoubleValueField(v))
-            e.setDoubleValueField(v, value: 0)
-        }
+        let d = readDeltas(e)
+        guard d.line.1 == 0 && d.fixed.1 == 0 && d.point.1 == 0 else { return }   // already horizontal
+        setDeltas(e, line: (0, d.line.0), fixed: (0, d.fixed.0), point: (0, d.point.0))
     }
 
     // MARK: - Smooth scrolling
